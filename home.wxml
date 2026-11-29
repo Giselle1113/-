@@ -1,0 +1,104 @@
+<view class="shell {{mode === 'bounty' ? 'bounty-mode' : ''}}">
+  <view class="mapwrap">
+    <view class="map-area" bindtouchstart="mapTouchStart" catchtouchmove="mapTouchMove" bindtouchend="mapTouchEnd" bindtouchcancel="mapTouchEnd">
+      <view class="stage {{focusAnimating ? 'focus-animating' : ''}}" style="width:{{mapWidth}}px;height:{{mapHeight}}px;transform:translate3d({{mapX}}px,{{mapY}}px,0) scale({{mapScale}})">
+        <image class="campus-map" src="{{mapImage}}" mode="scaleToFill" style="width:{{mapWidth}}px;height:{{mapHeight}}px" bindload="onMapReady" />
+        <view wx:for="{{mapRows}}" wx:key="id" class="pin {{item.id === focusedMarkerId ? 'is-highlighted' : ''}}" style="left:{{item.x || 0}}px;top:{{item.y || 0}}px" data-index="{{index}}" data-id="{{item.id}}" data-type="marker" catchtap="openPinDetail" catchtouchend="mapPinTouchEnd">
+          <view class="pin-shape" style="background:{{pinColors[item.category] || '#66736d'}}"></view><view class="pin-num"><text>{{index + 1}}</text></view>
+        </view>
+        <view wx:for="{{mapBounties}}" wx:key="id" class="pin bounty-pin {{item.id === focusedBountyId ? 'is-highlighted' : ''}}" style="left:{{item.x || 0}}px;top:{{item.y || 0}}px" data-index="{{index}}" data-id="{{item.id}}" data-type="bounty" catchtap="openPinDetail" catchtouchend="mapPinTouchEnd">
+          <view class="pin-shape"></view><view class="pin-num"><text>?</text></view>
+        </view>
+      </view>
+    </view>
+    <view class="map-search" catchtap="noop">
+      <view wx:if="{{mode === 'map'}}" class="map-search-row">
+        <view class="category-control"><picker class="category-picker" range="{{categories}}" bindchange="chooseCategory"><view class="category-pick"><text class="category-label">{{category || '全部分类'}}</text><text class="category-arrow">⌄</text></view></picker></view>
+        <button class="mode-pick" bindtap="toggleSearchMode">{{searchMode === 'name' ? '名称' : '时间'}}⌄</button>
+        <input class="search-input" value="{{query}}" placeholder="{{searchMode === 'name' ? '名称关键词' : '找到时间'}}" bindinput="onQuery" />
+      </view>
+      <input wx:else class="bounty-search" value="{{bountyQuery}}" placeholder="搜索物品名称、地点或描述" bindinput="onBountyQuery" />
+    </view>
+    <view wx:if="{{addingMap || waitingBountyPoint}}" class="map-hint" catchtap="noop">
+      <text>{{waitingBountyPoint ? '点击地图选择悬赏位置' : (waitingMarkerPoint ? '点击地图放置新位置' : '点击地图放置标记')}}</text><button catchtap="cancelMapAction">取消</button>
+    </view>
+  </view>
+
+  <view class="side {{panelCollapsed ? 'is-collapsed' : ''}} {{panelDragging ? 'is-dragging' : ''}}" style="height:{{panelHeight}}px">
+    <view class="panel-handle" catchtap="togglePanel" catchtouchstart="panelTouchStart" catchtouchmove="panelTouchMove" catchtouchend="panelTouchEnd" catchtouchcancel="panelTouchEnd"><view></view></view>
+    <view wx:if="{{panelCollapsed}}" class="collapsed-row">
+      <view class="module-switch">
+        <button class="{{mode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="switchMode">失物招领</button>
+        <button class="{{mode === 'bounty' ? 'active' : ''}}" data-mode="bounty" bindtap="switchMode">悬赏榜</button>
+      </view>
+      <button wx:if="{{mode === 'map'}}" class="primary collapsed-add" bindtap="startAdd">＋ 添加标记</button>
+      <button wx:else class="primary collapsed-add" bindtap="startAdd">＋ 发布悬赏</button>
+    </view>
+    <view wx:else class="module-switch">
+      <button class="{{mode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="switchMode">失物招领</button>
+      <button class="{{mode === 'bounty' ? 'active' : ''}}" data-mode="bounty" bindtap="switchMode">悬赏榜</button>
+    </view>
+    <view wx:if="{{mode === 'map'}}" class="map-panel">
+      <view class="controls"><button class="quiet" bindtap="fitMap">适配地图</button><button class="primary" bindtap="startAdd">＋ 添加标记</button></view>
+      <view class="list-head"><text>地图标记</text><text class="count">{{visibleRows.length}} 个位置</text><button class="panel-toggle" bindtap="togglePanel">⌄</button></view>
+      <scroll-view class="items" scroll-y>
+        <view wx:for="{{visibleRows}}" wx:key="id" class="item {{item.resolved ? 'is-resolved' : ''}}" data-index="{{index}}" data-type="marker" bindtap="handleInfoCardTap">
+          <view class="dot" style="background:{{pinColors[item.category] || '#66736d'}}"></view><view class="itemtxt"><view class="itemname">{{item.itemName}}</view><view class="itempos">{{item.dropAt}} · {{item.foundAt}}</view></view>
+          <text wx:if="{{item.resolved}}" class="resolved-badge">已拾取</text><button wx:elif="{{!item.canEdit}}" class="resolve-button" data-index="{{index}}" data-type="marker" catchtap="markResolved">已拾取</button>
+        </view>
+        <view wx:if="{{!visibleRows.length}}" class="empty">暂无地图标记</view>
+      </scroll-view>
+    </view>
+    <view wx:else class="bounty-panel">
+      <view class="bounty-heading"><view><view class="bounty-title">寻物悬赏</view><view class="sub">发布丢失物品信息，等待同学联系</view></view><button class="primary" bindtap="startAdd">＋ 发布悬赏</button></view>
+      <view class="bounty-status">{{status}}</view>
+      <scroll-view class="bounty-list" scroll-y>
+        <view wx:for="{{visibleBounties}}" wx:key="id" class="bounty-card {{item.resolved ? 'is-resolved' : ''}}" data-index="{{index}}" data-type="bounty" bindtap="handleInfoCardTap">
+          <view class="bounty-top"><text class="bounty-category">{{item.category}}</text><text class="bounty-reward">悬赏 ¥{{item.rewardAmount}}</text></view>
+          <view class="bounty-name">{{item.itemName}}</view><view class="bounty-time">{{item.lostFrom}}<text wx:if="{{item.lostTo}}"> 至 {{item.lostTo}}</text></view><view class="bounty-place">{{item.lostPlace}}</view>
+          <text wx:if="{{item.resolved}}" class="resolved-badge">已找到</text><button wx:elif="{{!item.canEdit}}" class="resolve-button" data-index="{{index}}" data-type="bounty" catchtap="markResolved">已找到</button>
+        </view>
+        <view wx:if="{{!visibleBounties.length}}" class="empty">暂无悬赏信息</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{showForm}}" class="overlay" catchtap="closeForm">
+    <view class="dialog" catchtap="stopTap">
+      <view class="dialog-head"><view class="dialog-title">{{editing ? (formType === 'bounty' ? '修改寻物悬赏' : '修改标记') : (formType === 'bounty' ? '发布寻物悬赏' : '填写物品信息')}}</view><view class="dialog-sub">标有 * 的字段必填</view></view>
+      <scroll-view class="form" scroll-y>
+        <view class="field"><text>物品名称 <text class="req">*</text></text><input data-key="itemName" value="{{form.itemName}}" maxlength="60" placeholder="例如：黑色钱包" bindinput="formInput" /></view>
+        <view class="field"><text>物品类别 <text class="req">*</text></text><picker range="{{categories}}" value="{{form.categoryIndex}}" bindchange="formCategory"><view class="form-picker">{{form.category || '请选择类别'}}⌄</view></picker></view>
+        <view wx:if="{{formType === 'marker'}}" class="field"><text>物品目前放置地点 <text class="req">*</text></text><input data-key="dropAt" value="{{form.dropAt}}" maxlength="100" placeholder="例如：已交到图书馆服务台" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'marker'}}" class="field"><text>找到时间 <text class="req">*</text></text><input data-key="foundAt" value="{{form.foundAt}}" placeholder="例如：2026年11月29日 12时" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'marker'}}" class="field"><text>拾取人联系方式 <text class="req">*</text></text><input data-key="contact" value="{{form.contact}}" maxlength="80" placeholder="请填写手机号、微信号或邮箱" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>可能丢失时间（开始）</text><input data-key="lostFrom" value="{{form.lostFrom}}" placeholder="例如：11月29日14时" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>可能丢失时间（结束）</text><input data-key="lostTo" value="{{form.lostTo}}" placeholder="例如：11月29日16时" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>可能丢失地点 <text class="req">*</text></text><input data-key="lostPlace" value="{{form.lostPlace}}" placeholder="例如：图书馆到宿舍路上" bindinput="formInput" /><button class="quiet location-button" bindtap="chooseBountyLocation">{{form.x !== undefined ? '已选地图位置，重新选择' : '在地图上选位置'}}</button></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>物品特征或补充说明</text><textarea data-key="description" value="{{form.description}}" maxlength="300" placeholder="颜色、品牌、明显特征等" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>联系方式 <text class="req">*</text></text><input data-key="contact" value="{{form.contact}}" placeholder="手机号、微信号或邮箱" bindinput="formInput" /></view>
+        <view wx:if="{{formType === 'bounty'}}" class="field"><text>悬赏金额（可填 0） <text class="req">*</text></text><input type="digit" data-key="rewardAmount" value="{{form.rewardAmount}}" placeholder="例如：20" bindinput="formInput" /></view>
+        <view class="field"><text>物品照片{{formType === 'marker' ? ' *' : '（选填）'}}</text><button class="photo-button" bindtap="choosePhoto">{{form.photoPath ? '已选照片，点此更换' : (form.photoUrl ? '已有照片，点此更换' : '选择物品照片')}}</button><image wx:if="{{form.photoPath || form.photoUrl}}" class="photo-preview" src="{{form.photoPath || form.photoUrl}}" mode="aspectFill" /></view>
+      </scroll-view>
+      <view class="form-actions"><button class="quiet" catchtap="closeForm">取消</button><button class="primary" bindtap="saveRecord" loading="{{saving}}">{{editing ? '保存修改' : (formType === 'bounty' ? '发布悬赏' : '保存标记')}}</button></view>
+    </view>
+  </view>
+
+  <view wx:if="{{detail}}" class="overlay" catchtap="closeDetail">
+    <view class="dialog detail-dialog" catchtap="stopTap">
+      <view class="dialog-head"><view class="dialog-title">{{detail.itemName}}</view><view class="dialog-sub">{{detail.type === 'bounty' ? '寻物悬赏' : '地图标记详情'}}</view></view>
+      <scroll-view class="detail-body" scroll-y>
+        <view class="detail-row"><text>类别：</text><text>{{detail.category || '未分类'}}</text></view>
+        <view class="detail-row"><text>地点：</text><text>{{detail.type === 'bounty' ? detail.lostPlace : detail.dropAt}}</text></view>
+        <view wx:if="{{detail.type === 'bounty'}}" class="detail-row"><text>可能丢失时间：</text><text>{{detail.lostFrom}} {{detail.lostTo}}</text></view>
+        <view wx:if="{{detail.type === 'marker'}}" class="detail-row"><text>找到时间：</text><text>{{detail.foundAt}}</text></view>
+        <view wx:if="{{detail.type === 'bounty'}}" class="detail-row"><text>悬赏金额：</text><text>¥{{detail.rewardAmount}}</text></view>
+        <view wx:if="{{detail.description}}" class="detail-row"><text>说明：</text><text>{{detail.description}}</text></view>
+        <view wx:if="{{detail.contact && detail.type === 'marker'}}" class="detail-row"><text>拾取人联系方式：</text><text>{{showContact ? detail.contact : '••••••••'}}</text><button wx:if="{{!showContact}}" class="reveal" bindtap="revealContact">查看</button></view>
+        <view wx:if="{{detail.contact && detail.type === 'bounty'}}" class="detail-row"><text>联系方式：</text><text>{{showContact ? detail.contact : '••••••••'}}</text><button wx:if="{{!showContact}}" class="reveal" bindtap="revealContact">查看</button></view>
+        <image wx:if="{{detail.photoUrl}}" class="detail-photo" src="{{detail.photoUrl}}" mode="widthFix" data-src="{{detail.photoUrl}}" bindtap="previewPhoto" />
+      </scroll-view>
+      <view class="detail-actions"><button wx:if="{{detail.canEdit}}" class="quiet" bindtap="editDetail">修改信息</button><button wx:if="{{detail.canEdit && detail.type === 'marker'}}" class="quiet" bindtap="moveDetailLocation">移动位置</button><button wx:if="{{detail.canEdit}}" class="danger" bindtap="deleteDetail">删除</button><button class="primary" bindtap="closeDetail">关闭</button></view>
+    </view>
+  </view>
+</view>
