@@ -1,0 +1,7 @@
+page {
+  min-height: 100%;
+  background: #f6f7f4;
+  color: #1d2a23;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button { font-family: inherit; }
