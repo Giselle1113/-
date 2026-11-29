@@ -1,0 +1,9 @@
+{
+  "name": "lostfound",
+  "version": "1.0.0",
+  "description": "南湖失物招领 CloudBase function",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}
