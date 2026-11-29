@@ -1,0 +1,25 @@
+# User data and uploaded files
+markers.json
+uploads/
+修改/
+
+# Local executables and tunnel configuration
+cloudflared.exe
+config.yml
+
+# Runtime output and process records
+手机预览错误.txt
+手机预览输出.txt
+手机预览进程号.txt
+公网测试隧道进程号.txt
+公网测试隧道输出.txt
+公网测试隧道错误.txt
+
+# Python/build/editor artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
