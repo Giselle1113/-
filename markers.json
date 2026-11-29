@@ -106,5 +106,41 @@
     "ownerTokenHash": "c67a830939fd7398ca7549cf9842a49712d7217401f4dc8d2719f762d257b4dc",
     "x": 1286.6658020019531,
     "y": 989.4523010253909
+  },
+  {
+    "itemName": "27考研数二真题",
+    "category": "文具书籍类",
+    "dropAt": "政府",
+    "foundAt": "2026-11-25T22:23",
+    "photoUrl": "/uploads/4798284a2bc845f8a98650836a83d3f2.jpg",
+    "contact": "",
+    "id": "e8d2e7d526264e0cb0a3de514e1fa645",
+    "ownerTokenHash": "ff6cdf69e618de66e6dae710d21ad5ef0adf60828bc8567ae2027e5664150cd7",
+    "x": 558.2409921200674,
+    "y": 1637.2106925083135
+  },
+  {
+    "itemName": "zombie",
+    "category": "其他",
+    "dropAt": "草坪lawn  There is a zombie on your lawn～～～",
+    "foundAt": "2026-11-25T22:26",
+    "photoUrl": "/uploads/de14a94e2e6a4361bc3e0d30c7042cbc.jpg",
+    "contact": "",
+    "id": "aeeb1156609b4471b01ba750713eb9e3",
+    "ownerTokenHash": "ff6cdf69e618de66e6dae710d21ad5ef0adf60828bc8567ae2027e5664150cd7",
+    "x": 1443.9656437673245,
+    "y": 1811.4947896168674
+  },
+  {
+    "itemName": "1",
+    "category": "钥匙门禁类",
+    "dropAt": "1",
+    "foundAt": "2026-11-26T22:25",
+    "photoUrl": "/uploads/4448509c41b44751a0f63cf3521efd48.jpg",
+    "contact": "1",
+    "id": "1418822c8a8744308222ec5cf9230fef",
+    "ownerTokenHash": "745526a2dcb621be696929698ad4f5081a7b54c75321b0618ffbe0750aee46e7",
+    "x": 1053.2460358971398,
+    "y": 1275.954302264549
   }
 ]
